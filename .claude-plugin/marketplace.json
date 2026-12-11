@@ -13,14 +13,20 @@
       "name": "zotero",
       "source": "./",
       "description": "Claude Code slash commands for Zotero with citekeys and efficient fulltext access",
-      "version": "0.6.2",
       "author": {
         "name": "Ulrich Atz"
       },
       "homepage": "https://github.com/statzhero/zotero-fulltext",
       "repository": "https://github.com/statzhero/zotero-fulltext",
       "license": "MIT",
-      "keywords": ["zotero", "mcp", "bibliography", "citations", "fulltext", "research"]
+      "keywords": [
+        "zotero",
+        "mcp",
+        "bibliography",
+        "citations",
+        "fulltext",
+        "research"
+      ]
     }
   ]
 }

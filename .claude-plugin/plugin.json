@@ -1,6 +1,5 @@
 {
   "name": "zotero",
-  "version": "0.6.2",
   "description": "Claude Code slash commands for zotero-fulltext with citekeys and efficient fulltext access.",
   "author": {
     "name": "zotero-fulltext"
