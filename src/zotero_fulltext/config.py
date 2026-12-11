@@ -44,6 +44,7 @@ class Settings:
     startup_sync: bool
     max_paragraph_chars: int = 1800
     max_fulltext_chars: int = 60000
+    request_timeout_sec: int = 30
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -85,6 +86,7 @@ class Settings:
             startup_sync=_env_bool("ZOTERO_STARTUP_SYNC", True),
             max_paragraph_chars=_env_int("ZOTERO_MAX_PARAGRAPH_CHARS", 1800),
             max_fulltext_chars=_env_int("ZOTERO_MAX_FULLTEXT_CHARS", 60000),
+            request_timeout_sec=_env_int("ZOTERO_REQUEST_TIMEOUT_SEC", 30),
         )
 
     @property
