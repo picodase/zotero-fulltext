@@ -170,6 +170,7 @@ By default the server connects to a local personal library with no authenticatio
 | `ZOTERO_CACHE_DIR` | `~/.cache/zotero-fulltext` | Directory for the persistent metadata index |
 | `ZOTERO_STARTUP_SYNC` | `true` | Sync the library index once at startup |
 | `ZOTERO_INDEX_REFRESH_MIN_INTERVAL_SEC` | `15` | Minimum seconds between incremental index refreshes |
+| `ZOTERO_REQUEST_TIMEOUT_SEC` | `30` | Seconds to wait for each Zotero local API response; other sessions' requests queue ahead of it |
 | `ZOTERO_PARAGRAPH_CACHE_TTL_SEC` | `7200` | Time-to-live for cached fulltext paragraphs |
 | `ZOTERO_PARAGRAPH_CACHE_SIZE` | `128` | Maximum number of documents kept in the paragraph cache |
 | `ZOTERO_DEFAULT_SEARCH_LIMIT` | `10` | Default number of search results |
