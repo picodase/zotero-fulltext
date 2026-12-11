@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 import json
+from threading import Lock
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -11,6 +12,10 @@ from urllib.request import Request, urlopen
 
 from .config import Settings
 from .errors import NoFulltextError, ZoteroClientError, ZoteroNotFoundError, ZoteroUnavailableError
+
+# Zotero's local API answers concurrent requests together after their combined
+# time, so parallel tool calls all hit the timeout; send them one at a time.
+_REQUEST_LOCK = Lock()
 
 
 class ZoteroClient:
@@ -253,7 +258,7 @@ class ZoteroClient:
             request_headers.update(headers)
         request = Request(url=url, method=method, headers=request_headers)
         try:
-            with urlopen(request, timeout=10) as response:
+            with _REQUEST_LOCK, urlopen(request, timeout=10) as response:
                 return (
                     int(response.status),
                     dict(response.headers.items()),
@@ -270,6 +275,11 @@ class ZoteroClient:
         except URLError as exc:
             raise ZoteroUnavailableError(
                 f"Unable to reach the Zotero local API at {self.settings.api_base_url}."
+            ) from exc
+        except OSError as exc:
+            # Read timeouts and connection resets are not wrapped in URLError.
+            raise ZoteroUnavailableError(
+                f"Zotero local API request to {url!r} failed: {exc!r}."
             ) from exc
 
 

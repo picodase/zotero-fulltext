@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import threading
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from zotero_fulltext.client import ZoteroClient
 from zotero_fulltext.config import Settings
-from zotero_fulltext.errors import ZoteroClientError
+from zotero_fulltext.errors import ZoteroClientError, ZoteroUnavailableError
 
 
 def make_settings() -> Settings:
@@ -80,6 +83,51 @@ class ZoteroClientTest(unittest.TestCase):
         client = FakeDeletedClient((304, {}, None))
         _, _, version = client.get_changed_item_versions(5, if_modified_since_version=5)
         self.assertEqual(version, 5)
+
+
+class FakeSerialZotero:
+    """Stands in for urlopen and records how many requests overlap."""
+
+    def __init__(self) -> None:
+        self.in_flight = 0
+        self.max_in_flight = 0
+        self._counter_lock = threading.Lock()
+
+    def __call__(self, request, timeout):
+        with self._counter_lock:
+            self.in_flight += 1
+            self.max_in_flight = max(self.max_in_flight, self.in_flight)
+        time.sleep(0.02)
+        with self._counter_lock:
+            self.in_flight -= 1
+        response = mock.MagicMock()
+        response.status = 200
+        response.headers.items.return_value = []
+        response.read.return_value = b"[]"
+        response.__enter__.return_value = response
+        return response
+
+
+class ZoteroClientRequestTest(unittest.TestCase):
+    def test_concurrent_searches_reach_zotero_one_at_a_time(self) -> None:
+        fake_zotero = FakeSerialZotero()
+        client = ZoteroClient(make_settings())
+        with mock.patch("zotero_fulltext.client.urlopen", fake_zotero):
+            threads = [
+                threading.Thread(target=client.search_items, args=(f"query {i}",))
+                for i in range(4)
+            ]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        self.assertEqual(fake_zotero.max_in_flight, 1)
+
+    def test_read_timeout_is_reported_as_unavailable(self) -> None:
+        client = ZoteroClient(make_settings())
+        with mock.patch("zotero_fulltext.client.urlopen", side_effect=TimeoutError("timed out")):
+            with self.assertRaises(ZoteroUnavailableError):
+                client.search_items("anything")
 
 
 if __name__ == "__main__":
