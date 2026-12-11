@@ -10,11 +10,8 @@ if [ -x "${local_entrypoint}" ]; then
 fi
 
 if command -v uv >/dev/null 2>&1; then
-  exec uv run --project "${plugin_root}" zotero-fulltext
-fi
-
-if command -v uvx >/dev/null 2>&1; then
-  exec uvx zotero-fulltext
+  # --frozen: install exactly what uv.lock pins; never re-resolve at launch.
+  exec uv run --frozen --project "${plugin_root}" zotero-fulltext
 fi
 
 cat >&2 <<'EOF'
@@ -23,7 +20,6 @@ zotero-fulltext could not start.
 Expected one of:
 - a repo-local entrypoint at .venv/bin/zotero-fulltext
 - the `uv` command
-- the `uvx` command
 EOF
 
 exit 1
