@@ -16,7 +16,6 @@ from .errors import NoFulltextError, ZoteroClientError, ZoteroNotFoundError, Zot
 # Zotero's local API answers concurrent requests together after their combined
 # time, so parallel tool calls all hit the timeout; send them one at a time.
 _REQUEST_LOCK = Lock()
-REQUEST_TIMEOUT_SEC = 30
 
 
 class ZoteroClient:
@@ -259,7 +258,7 @@ class ZoteroClient:
             request_headers.update(headers)
         request = Request(url=url, method=method, headers=request_headers)
         try:
-            with _REQUEST_LOCK, urlopen(request, timeout=REQUEST_TIMEOUT_SEC) as response:
+            with _REQUEST_LOCK, urlopen(request, timeout=10) as response:
                 return (
                     int(response.status),
                     dict(response.headers.items()),
